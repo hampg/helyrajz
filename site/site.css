@@ -1,0 +1,16 @@
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-block: 14px; }
+.filters label { display: grid; gap: 4px; font-size: .867rem; color: var(--muted); min-width: 0; }
+input,select { width: 100%; min-width: 0; min-height: 36px; border: 1px solid var(--control); border-radius: 3px; background: var(--surface); color: var(--ink); font: inherit; padding: 5px 8px; }
+.tabs { margin-bottom: 12px; }
+.pagination { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
+.pagination button:disabled { opacity: .58; cursor: default; }
+#records,#results-links,#tasks,#releases { margin-top: 8px; }
+#records a,.record h3 { overflow-wrap: anywhere; }
+#records .record p + p { margin-top: 4px; }
+#records .record:target { padding-inline-start: 10px; box-shadow: inset 2px 0 var(--accent); }
+#journal-index { max-height: 64vh; overflow-y: auto; }
+@media(max-width:760px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .filters label:first-child { grid-column: 1/-1; }
+  #journal-index { max-height: 19rem; margin-bottom: 10px; }
+}

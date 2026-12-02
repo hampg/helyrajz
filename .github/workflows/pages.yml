@@ -1,0 +1,84 @@
+name: Repertorium Artis Hungaricae · Pages
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_sha256:
+        description: SHA-256 of the approved root SHA256SUMS
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate approved publication tree
+        env:
+          APPROVED_SHA: ${{ inputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$APPROVED_SHA  SHA256SUMS" | sha256sum --strict -c -
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          paths = {".github/workflows/pages.yml", *(f"site/{p}" for p in
+                    "index.html naplo.html eredmeny.html adattar.html modszer.html style.css site.css site.js preview.js data.js release.json".split())}
+          marker = json.loads(pathlib.Path("site/release.json").read_text())
+          versions = marker["releases"]
+          assert len(versions) == len(set(versions)) and marker["version"] in versions
+          assert all(re.fullmatch(r"hap004-[a-f0-9]{12}", version) for version in versions)
+          paths |= {f"site/data/{version}.json" for version in versions}
+          lines = pathlib.Path("SHA256SUMS").read_text().splitlines()
+          assert len(lines) == len(paths) and all(re.fullmatch(r"[a-f0-9]{64}  .+", line) for line in lines)
+          assert [line[66:] for line in lines] == sorted(paths)
+          assert subprocess.check_output(["git", "ls-files"], text=True).splitlines() == sorted(paths | {"SHA256SUMS"})
+          for file in paths | {"SHA256SUMS"}:
+              path = pathlib.Path(file)
+              assert path.is_file() and all(not p.is_symlink() for p in (path, *path.parents))
+          PY
+          sha256sum --strict -c SHA256SUMS
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Deploy exact approved artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - name: Verify live publication assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          assets=$(mktemp)
+          awk '$2 ~ /^site\// {print}' SHA256SUMS > "$assets"
+          for attempt in {1..12}; do
+            ok=1
+            while read -r expected file; do
+              actual="$(curl --fail --silent --show-error --max-time 10 "${PAGE_URL%/}/${file#site/}" | sha256sum | cut -d' ' -f1)" || actual=""
+              if [[ "$actual" != "$expected" ]]; then ok=0; break; fi
+            done < "$assets"
+            if [[ "$ok" == 1 ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
