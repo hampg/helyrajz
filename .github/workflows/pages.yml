@@ -29,7 +29,7 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, re, subprocess
           paths = {".github/workflows/pages.yml", *(f"site/{p}" for p in
-                    "index.html naplo.html eredmeny.html adattar.html modszer.html style.css site.css site.js preview.js data.js release.json".split())}
+                    "index.html naplo.html eredmeny.html adattar.html modszer.html kutatasi-program.html program-view.css program.js program-data.js style.css site.css site.js preview.js data.js release.json".split())}
           marker = json.loads(pathlib.Path("site/release.json").read_text())
           versions = marker["releases"]
           assert len(versions) == len(set(versions)) and marker["version"] in versions

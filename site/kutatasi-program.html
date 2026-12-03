@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hu">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self'; object-src 'none'">
+<title>Kutatási program · HAP</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script><script defer src="preview.js"></script><meta name="description" content="Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár magyar képzőművészeti periodikumokhoz."><link rel="stylesheet" href="program-view.css"><script defer src="program-data.js"></script><script defer src="program.js"></script></head>
+<body data-page="kutatasi-program">
+<a class="skip" href="#content">Ugrás a tartalomra</a>
+<header class="mast"><div class="shell masthead"><a class="brand" href="index.html"><strong>HAP</strong><span>Magyar képzőművészeti periodikumok</span></a><button type="button" class="theme" id="theme">Megjelenés</button></div>
+<nav class="shell" aria-label="Fő navigáció"><a href="index.html">Áttekintés</a><a href="naplo.html">Kutatási napló</a><a href="eredmeny.html">Eredmények és források</a><a href="adattar.html">Repertórium és adattárak</a><a href="modszer.html">Módszertan és kiadások</a><a href="kutatasi-program.html" aria-current="page">Kutatási program</a></nav></header>
+<main class="shell" id="content"><div class="heading">
+  <span class="label">Előzetes kutatási adattár</span>
+  <h1>Kutatási program</h1>
+  <p>A magyar képzőművészeti nyilvánosság repertóriuma, személyi és intézményi adattára, valamint forrásolt esemény- és kapcsolattörténete.</p>
+  <p class="meta">Becslések és mérföldkövek felülvizsgálata <time id="census-date"></time> · <span data-release></span></p>
+</div>
+<section class="panel">
+  <h2>Korpusz és lefedettség</h2>
+  <dl class="stats" id="program-stats"></dl>
+  <p id="program-estimate"></p>
+  <p class="meta">Egy lapszám akkor képviselt, ha legalább egy közlés kapcsolódik hozzá. Az igazolt nyomtatott teljesség külön mutató. A becslési sávok a számszerűsíthető állományt fedik. A „—” jelenti, hogy az adott nevező ismeretlen vagy a webarchívumnál nem alkalmazható.</p>
+  <details>
+    <summary>Feldolgozottság periodikumonként</summary>
+    <p class="meta">Keskeny képernyőn a táblázat vízszintesen görgethető.</p>
+    <div class="program-scroll" tabindex="0" role="region" aria-label="Periodikumonkénti feldolgozottság">
+      <table class="program-table">
+        <thead><tr><th scope="col">Periodikum</th><th scope="col">Digitális lapszámhivatkozás</th><th scope="col">Képviselt kulcs</th><th scope="col">Igazolt teljes nyomtatott lapszám</th><th scope="col">Közlés</th><th scope="col">Becsült közlés a feltárt metszeten</th></tr></thead>
+        <tbody id="program-titles"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<div class="work">
+  <div>
+    <section class="panel">
+      <h2>Tudományos munkaszálak</h2>
+      <div id="program-streams"></div>
+    </section>
+  </div>
+  <aside>
+    <section class="panel">
+      <h2>A következő nyolc hét</h2>
+      <p class="meta">A hetek a kapacitás és a kiadási kör kijelölésétől számítanak.</p>
+      <ol>
+        <li><strong>1–2. hét.</strong> Lapszámkontroll, vak annotáció és előzetes bibliográfiai feldolgozás.</li>
+        <li><strong>3–4. hét.</strong> Első átnézett személyi és szerepadatok, bibliográfiai minőségmérés.</li>
+        <li><strong>5–6. hét.</strong> Forrásolt intézményi, recepciós és eseményadatok.</li>
+        <li><strong>7–8. hét.</strong> A kapcsolatok és állítások keresztellenőrzése, szűrt részkiadás a közzétételi döntést követően.</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>Emberi közreműködés</h2>
+      <ul>
+        <li>Független bibliográfiai és lapszámszintű annotáció.</li>
+        <li>Könyvtári és gyűjteményi példányok összevetése.</li>
+        <li>Művészettörténeti személy-, intézmény- és szerepazonosítás.</li>
+        <li>A forráshozzáférés és a közölhetőség feltételeinek tisztázása.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+</main>
+<footer class="shell footer meta"><span>HAP · Repertorium Artis Hungaricae</span><a href="modszer.html#releases" data-release></a></footer>
+</body></html>

@@ -1,0 +1,81 @@
+"use strict";
+(() => {
+  const { current } = HAP;
+  const by = id => document.getElementById(id);
+  const number = new Intl.NumberFormat("hu-HU");
+  const count = value => value == null ? "—" : number.format(value);
+  const date = by("census-date");
+  date.dateTime = HAP_PROGRAM.updated;
+  date.textContent = new Intl.DateTimeFormat("hu-HU", {dateStyle:"long", timeZone:"UTC"})
+    .format(new Date(HAP_PROGRAM.updated + "T00:00:00Z"));
+
+  const documentsByTitle = new Map(current.titles.map(title => [title.id, []]));
+  for (const doc of current.documents) documentsByTitle.get(doc.journal).push(doc);
+  const represented = records => new Set(records.map(doc => doc.journal + "/" + doc.year + "/" + doc.issue)).size;
+  const byTitle = new Map(HAP_PROGRAM.census.map(row => [row.id, row]));
+  const estimateText = values => values ? values.map(count).join(" / ") : "—";
+
+  for (const [label, value] of [
+    ["Periodikum a címleltárban", current.titles.length],
+    ["Közléssel képviselt lapszámkulcs", represented(current.documents)],
+    ["Nyilvános bibliográfiai rekord", current.documents.length],
+    ["Ellenőrzött digitális indexhivatkozás", HAP_PROGRAM.digital],
+    ["Nyomtatott teljességgel igazolt szám", HAP_PROGRAM.verified]
+  ]) {
+    const group = document.createElement("div");
+    const term = document.createElement("dt");
+    const datum = document.createElement("dd");
+    term.textContent = label;
+    datum.textContent = count(value);
+    group.append(term, datum);
+    by("program-stats").append(group);
+  }
+
+  by("program-estimate").textContent =
+    "Az 1945 utáni, számszerűsíthető metszet becsült közlésszáma: " +
+    estimateText(HAP_PROGRAM.postwar) +
+    " (alsó, közép- és felső forgatókönyv). A teljes 46 címes program nevezője még nyitott.";
+
+  for (const title of current.titles) {
+    const row = byTitle.get(title.id);
+    const records = documentsByTitle.get(title.id);
+    const tr = document.createElement("tr");
+    const heading = document.createElement("th");
+    const link = document.createElement("a");
+    heading.scope = "row";
+    link.textContent = title.title;
+    link.href = "adattar.html?nezet=lapszam&folyoirat=" + encodeURIComponent(title.id);
+    heading.append(link);
+    tr.append(heading);
+    for (const cell of [count(row?.digital), count(represented(records)), count(row?.verified),
+      count(records.length), estimateText(row?.estimate)]) {
+      const td = document.createElement("td");
+      td.textContent = cell;
+      tr.append(td);
+    }
+    by("program-titles").append(tr);
+  }
+
+  const entities = kind => current.entities.filter(item => item.kind === kind).length;
+  const panels = [
+    ["Bibliográfia és periodikumleltár", count(current.documents.length) + " közlés.", "Következő mérföldkő 2000–4000 további előzetes közlés és lapszámonkénti kontroll."],
+    ["Személyi és szakírói adattár", count(current.credits.length) + " közlői névalak, " + count(entities("személy")) + " pilotbeli személyjelölt.", "Következő mérföldkő forrással igazolt közlés–szerep kapcsolatok."],
+    ["Intézményi adattár", count(entities("intézmény")) + " intézményjelölt.", "Következő mérföldkő 20–35 forrásolt intézményjelölt, elkülönített helyszínekkel."],
+    ["Alkotói recepcióbibliográfia", "A jelenlegi személynézet a pilot kapcsolatait mutatja.", "Következő mérföldkő 10–20 alkotó forrásolt recepciós mintája."],
+    ["Eseménykronológia", count(entities("kiállítás")) + " kiállításjelölt.", "Következő mérföldkő 30–50 eseményjelölt, külön történeti és közlési idővel."],
+    ["Kapcsolati háló", count(current.relations.length) + " forrásolt pilotállítás.", "Következő mérföldkő 50–90 ellenőrzésre előterjesztett, forráshelyhez kötött állítás."]
+  ];
+  for (const [title, observed, milestone] of panels) {
+    const article = document.createElement("article");
+    article.className = "record";
+    const h = document.createElement("h3");
+    h.textContent = title;
+    const p = document.createElement("p");
+    p.className = "meta";
+    p.textContent = observed;
+    const detail = document.createElement("p");
+    detail.textContent = milestone;
+    article.append(h,p,detail);
+    by("program-streams").append(article);
+  }
+})();
