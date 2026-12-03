@@ -35,6 +35,7 @@ jobs:
           assert len(versions) == len(set(versions)) and marker["version"] in versions
           assert all(re.fullmatch(r"hap004-[a-f0-9]{12}", version) for version in versions)
           paths |= {f"site/data/{version}.json" for version in versions}
+          paths.update(['site/data/hap-l2l3-v0.1.json', 'site/l2l3-data.js', 'site/l2l3.js'])
           lines = pathlib.Path("SHA256SUMS").read_text().splitlines()
           assert len(lines) == len(paths) and all(re.fullmatch(r"[a-f0-9]{64}  .+", line) for line in lines)
           assert [line[66:] for line in lines] == sorted(paths)
