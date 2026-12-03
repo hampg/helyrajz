@@ -109,7 +109,8 @@
 
   if (!by("archive-view")) return;
   by("archive-view").hidden = false;
-  const creditRows = data.credits.map(row => ({...row,title:row.label, creditText:row.documents.map(id=>doc.get(id).title).join(" ")}));
+  const params = new URLSearchParams(location.search);
+  const creditRows = params.get("nezet") === "nevek" ? data.credits : [];
   const entities = kind => data.entities.filter(row => row.kind === kind);
   const views = {
     kozles:["Közlések", "Keresés a forráshoz kötött bibliográfiai rekordokban.", data.documents, true],
@@ -121,9 +122,7 @@
     esemeny:["Események", "Kiállításokra és más történeti eseményekre mutató, forráshoz kötött adatok.", entities("kiállítás"), false],
     kapcsolat:["Kapcsolati állítások", "Az olvasatok a forráshely és a bizonytalansági státusz együttese alapján mérlegelhetők.", data.relations, false]
   };
-  const params = new URLSearchParams(location.search);
   const active = Object.hasOwn(views, params.get("nezet")) ? params.get("nezet") : "kozles";
-  const specific = params.get("rekord");
   const [title, description, rows, journalFilter] = views[active];
   for (const [key, [label]] of Object.entries(views)) {
     const item = link(label, "?nezet=" + key);
@@ -133,9 +132,16 @@
   by("dataset-title").textContent = title;
   by("dataset-description").textContent = description;
   by("journal-filter").hidden = !journalFilter;
-  for (const [key, label] of [...journal].sort((a,b) => a[1].localeCompare(b[1],"hu"))) {
-    if (journalFilter && rows.some(row => row.journal === key)) by("journal").add(new Option(label,key));
+  const journalSelect = by("journal");
+  const statusSelect = by("status");
+  if (journalFilter) {
+    for (const [key, label] of [...journal].sort((a,b) => a[1].localeCompare(b[1],"hu"))) {
+      journalSelect.add(new Option(label,key));
+    }
   }
+  const issueURL = row => "?" + new URLSearchParams({
+    nezet: "kozles", folyoirat: row.journal, ev: row.year, lapszam: row.issue
+  });
   const statusOf = row => [row.status, row.kind].filter(Boolean).join(" · ");
   const related = new Map();
   for (const row of data.relations) for (const id of row.endpoints) {
@@ -153,15 +159,17 @@
     const source = row.urls || (row.url ? [row.url] : []);
     let node;
     if (active === "kozles") {
-      node = record(row.title, [journal.get(row.journal), row.year, row.issue, row.id, row.status].join(" · "), row.credit);
+      const heading = state.record === row.id ? row.title : docLink(row.id);
+      node = record(heading, [journal.get(row.journal), row.year, row.issue, row.id, row.status].join(" · "), row.credit);
       node.append(el("p",[row.locator,row.note].filter(Boolean).join(" · "),"meta"));
       node.id = row.id;
     } else if (active === "periodikum") {
       const label = link(row.title, "?nezet=lapszam&folyoirat=" + encodeURIComponent(row.id));
       node = record(label, [row.start,row.end,row.status].filter(Boolean).join(" · "),row.digital);
     } else if (active === "lapszam") {
-      node = record([journal.get(row.journal),row.year,row.issue].filter(Boolean).join(" · "),
-        statusOf(row),count(row.count) + " rögzített közlés");
+      const label = [journal.get(row.journal),row.year,row.issue].filter(Boolean).join(" · ");
+      node = record(row.kind === "Lapszámjelölt" && row.year && row.issue ? link(label, issueURL(row)) : label, statusOf(row),
+        count(row.count) + " rögzített közlés");
     } else if (active === "kapcsolat") {
       node = record([row.subject, row.relation, row.object].join(" · "), row.id + " · " + row.status,
         [row.date && "Történeti idő " + row.date, row.publication_year && "Közlés éve " + row.publication_year, row.locator].filter(Boolean).join(" · "));
@@ -173,36 +181,147 @@
     sourceLinks(node, source);
     return node;
   }
-  const normalize = value => value.toLocaleLowerCase("hu").normalize("NFD").replace(/\p{Diacritic}/gu,"").trim();
-  const search = by("search");
-  if (specific) search.value = specific;
-  if (journalFilter) by("journal").value = params.get("folyoirat") || "";
-  const size = 25;
-  let page = 0;
-  let recordFilter = specific;
-  function paint() {
-    const terms = normalize(search.value).split(/\s+/).filter(Boolean);
-    const list = rows.filter(row => {
-      if (recordFilter && row.id !== recordFilter) return false;
-      if (by("journal").value && row.journal !== by("journal").value) return false;
-      if (by("status").value && row.status !== by("status").value) return false;
-      const text = normalize([row.id,row.title,row.credit,row.label,row.creditText,row.year,row.issue,row.date,
-        journal.get(row.journal),row.subject,row.object,row.relation].filter(Boolean).join(" "));
-      return terms.every(term => text.includes(term));
+  function highlight() {
+    if (!data.documents.length) return;
+    const day = new Intl.DateTimeFormat("en-CA", {year:"numeric", month:"2-digit", day:"2-digit",
+      timeZone:"Europe/Budapest"}).format(new Date());
+    const dailyIndex = Number(day.replaceAll("-", ""));
+    const anniversary = data.relations.filter(row => {
+      if (!row.url || !row.locator || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
+          row.date.slice(5) !== day.slice(5) || row.date >= day) return false;
+      const parsed = new Date(row.date + "T00:00:00Z");
+      return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0,10) === row.date && doc.has(row.document);
     });
+    const historical = anniversary.length ? anniversary[dailyIndex % anniversary.length] : null;
+    const row = historical ? doc.get(historical.document) : data.documents[dailyIndex % data.documents.length];
+    const featured = by("featured");
+    const heading = el("h3");
+    heading.append(docLink(row.id));
+    featured.append(el("p", historical ? "Ezen a napon" : "Egy tétel a repertóriumból", "meta"), heading,
+      el("p", [journal.get(row.journal), row.year, row.issue, row.status].filter(Boolean).join(" · "), "meta"));
+    if (historical) {
+      featured.append(el("p", date(historical.date) + " · " +
+        [historical.subject, historical.relation, historical.object, historical.status].join(" · "), "meta"));
+      sourceLinks(featured, [historical.url]);
+    }
+  }
+  if (active === "kozles") highlight();
+
+  const normalize = value => value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu,"").trim();
+  const search = by("search");
+  const clear = by("clear-filters");
+  const scope = by("issue-scope");
+  const size = 25;
+  const searchIndex = new Map();
+  let state;
+  let page = 0;
+  let typing = false;
+
+  function readURL() {
+    const query = new URLSearchParams(location.search);
+    const journalId = journalFilter ? query.get("folyoirat") || "" : "";
+    const issue = active === "kozles" && query.has("lapszam")
+      ? {year:query.get("ev"), label:query.get("lapszam")} : null;
+    return {text:query.get("q") || "", record:query.get("rekord") || "", journal:journalId,
+      status:query.get("allapot") || "", issue};
+  }
+  function showState() {
+    search.value = state.text || state.record;
+    journalSelect.querySelector("[data-unknown]")?.remove();
+    if (state.journal && !journal.has(state.journal)) {
+      const unknown = new Option("Ismeretlen folyóirat · " + state.journal, state.journal);
+      unknown.dataset.unknown = "";
+      journalSelect.add(unknown);
+    }
+    journalSelect.value = state.journal;
+    statusSelect.value = state.status;
+    scope.hidden = !state.issue;
+    scope.textContent = state.issue ? ["Lapszámszűrés", journal.get(state.journal) || state.journal,
+      state.issue.year, state.issue.label].filter(Boolean).join(" · ") : "";
+  }
+  function searchable(row) {
+    if (!searchIndex.has(row)) {
+      const credits = active === "nevek" ? row.documents.map(id => doc.get(id).title).join(" ") : row.credit;
+      searchIndex.set(row, normalize([row.id,row.title,credits,row.label,row.year,row.issue,row.date,
+        journal.get(row.journal),row.subject,row.object,row.relation].filter(Boolean).join(" ")));
+    }
+    return searchIndex.get(row);
+  }
+  function paint() {
+    const terms = normalize(state.text).split(/\s+/).filter(Boolean);
+    const scoped = Boolean(terms.length || state.record || state.journal || state.status || state.issue);
+    const idle = active === "kozles" && !scoped;
+    clear.hidden = !scoped;
+    by("featured").hidden = !idle || !by("featured").childElementCount;
+    const records = by("records");
+    if (idle) {
+      records.replaceChildren();
+      by("pagination").hidden = true;
+      by("total").textContent = count(rows.length) + " kereshető közlés";
+      return;
+    }
+    const list = rows.filter(row => (!state.record || row.id === state.record)
+      && (!state.journal || row.journal === state.journal)
+      && (!state.status || row.status === state.status)
+      && (!state.issue || row.issue === state.issue.label && (!state.issue.year || row.year === state.issue.year))
+      && (!terms.length || terms.every(term => searchable(row).includes(term))));
     const pages = Math.ceil(list.length / size);
+    page = Math.min(page, Math.max(0, pages - 1));
     by("total").textContent = count(list.length) + " találat";
-    by("records").replaceChildren(...list.slice(page * size, (page + 1) * size).map(draw));
-    if (!list.length) by("records").append(el("p","A szűréshez nincs találat."));
+    records.replaceChildren(...list.slice(page * size, (page + 1) * size).map(draw));
+    if (!list.length) records.append(el("p", "A szűréshez nincs találat."));
     by("pagination").hidden = pages <= 1;
     by("page-number").textContent = (page + 1) + " / " + pages;
     by("prev").disabled = page === 0;
     by("next").disabled = page + 1 >= pages;
   }
-  function reset() { recordFilter = null; page = 0; paint(); }
-  search.addEventListener("input", reset);
-  for (const id of ["journal","status"]) by(id).addEventListener("change", reset);
-  by("prev").addEventListener("click", () => { page -= 1; paint(); });
-  by("next").addEventListener("click", () => { page += 1; paint(); });
-  paint();
+  function update(patch, mode) {
+    Object.assign(state, patch);
+    const url = new URL(location.href);
+    const query = url.searchParams;
+    for (const [key, value] of Object.entries({q:state.text.trim(), rekord:state.record, folyoirat:state.journal,
+      allapot:state.status, ev:state.issue?.year, lapszam:state.issue?.label})) {
+      if (value || value === "" && key === "lapszam" && state.issue) query.set(key, value);
+      else query.delete(key);
+    }
+    query.delete("oldal");
+    if (url.href !== location.href) history[mode](null, "", url);
+    page = 0;
+    paint();
+  }
+  function restore() {
+    state = readURL();
+    const requested = new URLSearchParams(location.search).get("oldal") || "";
+    page = /^\d{1,6}$/.test(requested) ? Math.max(0, Number(requested) - 1) : 0;
+    typing = false;
+    showState();
+    paint();
+  }
+  search.addEventListener("input", () => {
+    update({text:search.value, record:""}, typing ? "replaceState" : "pushState");
+    typing = true;
+  });
+  search.addEventListener("blur", () => { typing = false; });
+  journalSelect.addEventListener("change", () => {
+    update({journal:journalSelect.value, issue:null}, "pushState");
+    showState();
+  });
+  statusSelect.addEventListener("change", () => update({status:statusSelect.value}, "pushState"));
+  clear.addEventListener("click", () => {
+    update({text:"", record:"", journal:"", status:"", issue:null}, "pushState");
+    showState();
+    search.focus();
+  });
+  function turnPage(offset) {
+    page += offset;
+    const url = new URL(location.href);
+    if (page > 0) url.searchParams.set("oldal", page + 1);
+    else url.searchParams.delete("oldal");
+    history.pushState(null, "", url);
+    paint();
+  }
+  by("prev").addEventListener("click", () => turnPage(-1));
+  by("next").addEventListener("click", () => turnPage(1));
+  addEventListener("popstate", restore);
+  restore();
 })();

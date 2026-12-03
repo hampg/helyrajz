@@ -16,7 +16,13 @@
       <label id="journal-filter">Folyóirat <select id="journal"><option value="">Mindegyik</option></select></label>
       <label>Adatállapot <select id="status"><option value="">Mindegyik</option><option>Előzetes</option><option>Ellenőrzésre vár</option><option>Validált</option></select></label>
     </div>
-    <p class="meta" id="total" role="status"></p><div id="records"></div>
+    <div class="filter-summary">
+      <p class="meta" id="total" role="status"></p>
+      <button id="clear-filters" type="button" hidden>Szűrés törlése</button>
+    </div>
+    <p class="meta" id="issue-scope" hidden></p>
+    <aside id="featured" class="featured" aria-label="Kiemelt tétel" hidden></aside>
+    <div id="records"></div>
     <div id="pagination" class="pagination"><button id="prev" type="button">Előző</button><span id="page-number" class="meta"></span><button id="next" type="button">Következő</button></div>
   </section>
 </section><noscript>Az adattár böngészéséhez JavaScript szükséges.</noscript></main>

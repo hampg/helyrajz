@@ -14,3 +14,26 @@ input,select { width: 100%; min-width: 0; min-height: 36px; border: 1px solid va
   .filters label:first-child { grid-column: 1/-1; }
   #journal-index { max-height: 19rem; margin-bottom: 10px; }
 }
+
+:root { font-size: 100%; }
+body { font-size: .875rem; }
+h1 { font-size: 1.3125rem; }
+h2 { font-size: 1rem; }
+h3,.note h3 { font-size: .875rem; }
+nav a,.record p { font-size: .875rem; }
+.meta,time,.record p.meta,.brand span,.theme,.filters label,figcaption { font-size: .78125rem; }
+.label { font-size: .75rem; }
+.note { column-gap: 13px; }
+@media (min-width:761px) {
+  .note { grid-template-columns: 7.6875rem minmax(0, 1fr); }
+}
+.brand strong { display: inline-block; padding: 1px 5px 2px; line-height: 1.25; background: var(--ink); color: var(--surface); }
+:root[data-theme="dark"] .brand strong { background: var(--accent); color: var(--paper); }
+.overview-links { display: flex; flex-wrap: wrap; gap: 5px 20px; margin-block: 0 16px; }
+.name-note { color: var(--muted); font-size: .78125rem; max-width: 76ch; }
+.name-note h2 { margin-bottom: 4px; }
+.filter-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+#issue-scope { margin-top: 5px; }
+.featured { max-width: 68ch; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 9px; }
+.featured h3 { margin-block: 3px; }
+@media (max-width:760px) { .masthead { padding-block: 4px; } }
