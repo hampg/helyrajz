@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const { current } = HAP;
+  const { current, progress } = HAP;
   const by = id => document.getElementById(id);
   const number = new Intl.NumberFormat("hu-HU");
   const count = value => value == null ? "—" : number.format(value);
@@ -57,6 +57,13 @@
   }
 
   const entities = kind => current.entities.filter(item => item.kind === kind).length;
+  const codes = ["L1", "L2-P", "L2-I", "L3-R", "L3-E", "L3-G", "QA", "SOURCE"];
+  const aggregateLabels = {
+    "L2-P":"helyi személyjelölt és azonossági megfigyelés együtt",
+    "L2-I":"helyi intézmény- vagy helyszínjelölt",
+    "L3-R":"helyi recepciós minősítés", "L3-E":"helyi eseményjelölt",
+    "L3-G":"helyi forrásolt állítás", SOURCE:"helyi repertóriumi megfeleltetés"
+  };
   const panels = [
     ["Bibliográfia és periodikumleltár", count(current.documents.length) + " közlés.", "Következő mérföldkő 2000–4000 további előzetes közlés és lapszámonkénti kontroll."],
     ["Személyi és szakírói adattár", count(current.credits.length) + " közlői névalak, " + count(entities("személy")) + " nyilvános személyjelölt.", "Következő mérföldkő forrással igazolt közlés–szerep kapcsolatok."],
@@ -69,7 +76,9 @@
     ["Forrásfeltárás és repertóriumok", count(HAP_PROGRAM.digital) +
       " digitális lapszámhivatkozás a forrásauditban.", "Következő feladat két történeti kontrollévfolyam és az Aktuális Levél mellékleteinek hozzáférési egyeztetése."]
   ];
-  for (const [title, observed, milestone] of panels) {
+  for (const [i, [title, observed, milestone]] of panels.entries()) {
+    const code = codes[i];
+    const state = progress?.[code];
     const article = document.createElement("article");
     article.className = "record";
     const h = document.createElement("h3");
@@ -79,7 +88,13 @@
     p.textContent = observed;
     const detail = document.createElement("p");
     detail.textContent = milestone;
-    article.append(h,p,detail);
+    const updated = document.createElement("p");
+    updated.className = "meta";
+    updated.textContent = state ? "Utolsó adatváltozás · " + state.last_change : "Utolsó adatváltozás · ismeretlen";
+    if (state?.local_count != null && aggregateLabels[code]) {
+      updated.append(" · " + count(state.local_count) + " " + aggregateLabels[code] + " · előzetes");
+    }
+    article.append(h,p,updated,detail);
     by("program-streams").append(article);
   }
 })();

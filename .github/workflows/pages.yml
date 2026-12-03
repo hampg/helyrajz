@@ -1,4 +1,4 @@
-name: Repertorium Artis Hungaricae · Pages
+name: Helyrajz · Pages
 on:
   workflow_dispatch:
     inputs:
@@ -28,7 +28,7 @@ jobs:
           echo "$APPROVED_SHA  SHA256SUMS" | sha256sum --strict -c -
           python3 - <<'PY'
           import json, pathlib, re, subprocess
-          paths = {".github/workflows/pages.yml", *(f"site/{p}" for p in
+          paths = {"README.md", ".github/workflows/pages.yml", *(f"site/{p}" for p in
                     "index.html naplo.html eredmeny.html adattar.html modszer.html kutatasi-program.html program-view.css program.js program-data.js style.css site.css site.js preview.js data.js release.json".split())}
           marker = json.loads(pathlib.Path("site/release.json").read_text())
           versions = marker["releases"]
