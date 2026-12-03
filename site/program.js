@@ -59,11 +59,15 @@
   const entities = kind => current.entities.filter(item => item.kind === kind).length;
   const panels = [
     ["Bibliográfia és periodikumleltár", count(current.documents.length) + " közlés.", "Következő mérföldkő 2000–4000 további előzetes közlés és lapszámonkénti kontroll."],
-    ["Személyi és szakírói adattár", count(current.credits.length) + " közlői névalak, " + count(entities("személy")) + " pilotbeli személyjelölt.", "Következő mérföldkő forrással igazolt közlés–szerep kapcsolatok."],
+    ["Személyi és szakírói adattár", count(current.credits.length) + " közlői névalak, " + count(entities("személy")) + " nyilvános személyjelölt.", "Következő mérföldkő forrással igazolt közlés–szerep kapcsolatok."],
     ["Intézményi adattár", count(entities("intézmény")) + " intézményjelölt.", "Következő mérföldkő 20–35 forrásolt intézményjelölt, elkülönített helyszínekkel."],
-    ["Alkotói recepcióbibliográfia", "A jelenlegi személynézet a pilot kapcsolatait mutatja.", "Következő mérföldkő 10–20 alkotó forrásolt recepciós mintája."],
+    ["Alkotói recepcióbibliográfia", "A jelenlegi személynézet forrásolt, előzetes kapcsolatokat mutat.", "Következő mérföldkő 10–20 alkotó forrásolt recepciós mintája."],
     ["Eseménykronológia", count(entities("kiállítás")) + " kiállításjelölt.", "Következő mérföldkő 30–50 eseményjelölt, külön történeti és közlési idővel."],
-    ["Kapcsolati háló", count(current.relations.length) + " forrásolt pilotállítás.", "Következő mérföldkő 50–90 ellenőrzésre előterjesztett, forráshelyhez kötött állítás."]
+    ["Kapcsolati háló", count(current.relations.length) + " forrásolt állítás a nyilvános vetületben.", "Következő mérföldkő 50–90 ellenőrzésre előterjesztett, forráshelyhez kötött állítás."],
+    ["Tudományos minőségellenőrzés", count(current.quality.statuses["Ellenőrzésre vár"] || 0) +
+      " ellenőrzésre jelzett bibliográfiai tétel.", "Következő feladat a két független annotátor első lapszámmintájának ellenőrzése."],
+    ["Forrásfeltárás és repertóriumok", count(HAP_PROGRAM.digital) +
+      " digitális lapszámhivatkozás a forrásauditban.", "Következő feladat két történeti kontrollévfolyam és az Aktuális Levél mellékleteinek hozzáférési egyeztetése."]
   ];
   for (const [title, observed, milestone] of panels) {
     const article = document.createElement("article");
