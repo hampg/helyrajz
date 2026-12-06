@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" data-edition="public">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self'; object-src 'none'">
-<title>Helyrajz · Repertórium és adattárak</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script><script defer src="preview.js"></script><meta name="description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><link rel="canonical" href="https://hampg.github.io/helyrajz/adattar.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Helyrajz"><meta property="og:title" content="Helyrajz · Repertórium és adattárak"><meta property="og:description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><meta property="og:url" content="https://hampg.github.io/helyrajz/adattar.html"><script defer src="l2l3-data-v02.js"></script><script defer src="l2l3-v02.js"></script></head>
+<title>Kőjárat · Repertórium és adattárak · nyilvános felület</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script><script defer src="preview.js"></script><meta name="description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><link rel="canonical" href="https://hampg.github.io/helyrajz/adattar.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Kőjárat"><meta property="og:title" content="Kőjárat · Repertórium és adattárak"><meta property="og:description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><meta property="og:url" content="https://hampg.github.io/helyrajz/adattar.html"><script defer src="l2l3-data-v02.js"></script><script defer src="l2l3-public-copy.js"></script><link rel="stylesheet" href="ux004.css"><script defer src="theme-ux004.js"></script><link rel="stylesheet" href="ux005.css"><script defer src="ux005-common.js"></script></head>
 <body data-page="adattar">
 <a class="skip" href="#content">Ugrás a tartalomra</a>
-<header class="mast"><div class="shell masthead"><a class="brand" href="index.html"><strong>helyrajz</strong><span>Adatok a magyar művészeti nyilvánosság történetéhez</span></a><button type="button" class="theme" id="theme">Megjelenés</button></div>
-<details class="shell compact-menu" open><summary>Menü · Repertórium és adattárak</summary><nav aria-label="Fő navigáció"><a href="index.html">Áttekintés</a><a href="naplo.html">Kutatási napló</a><a href="eredmeny.html">Eredmények és források</a><a href="adattar.html" aria-current="page">Repertórium és adattárak</a><a href="modszer.html">Módszertan és kiadások</a><a href="kutatasi-program.html">Kutatási program</a></nav></details></header>
-<main class="shell" id="content"><section id="archive-view" hidden>
-  <div class="heading"><span class="label">Előzetes kutatási adattár · folyamatos ellenőrzés alatt</span><h1>Repertórium és adattárak</h1><p>A bibliográfiai és névjegyadatok forráshelyekhez vezetnek. A státusz mindig a megjelenített rekordra vagy állításra vonatkozik.</p></div>
+<header class="mast"><div class="shell masthead"><a class="brand" href="index.html"><strong>kőjárat</strong><span class="brand-tagline">– adatok | nyilvánosság | művészet | történet</span></a><button type="button" class="theme" id="theme">Megjelenés</button></div>
+<details class="shell compact-menu" open><summary>Menü · Repertórium és adattárak</summary><nav aria-label="Fő navigáció"><a href="index.html">Áttekintés</a><a href="naplo.html">Kutatási napló</a><a href="eredmeny.html">Eredmények és források</a><a href="adattar.html" aria-current="page">Repertórium és adattárak</a><a href="modszer.html">Módszertan és kiadások</a><a href="kutatasi-program.html">Kutatási program</a></nav></details><nav class="shell edition-links" aria-label="Felületek"><a data-edition-target="research" hidden>helyi kutatói felület</a><a data-local-current href="index.html" aria-current="page">nyilvános oldal előnézete</a><a data-live href="https://hampg.github.io/helyrajz/">nyilvános oldal</a></nav></header>
+<main class="shell" id="content"><p id="chronology-entry" hidden><a href="periodikumok.html">Periodikumok időrendben</a></p><section id="archive-view" hidden>
+  <div class="heading"><span class="label">Az adattár bővül. A közlések mellett jelezzük az ellenőrzés állását.</span><h1>Repertórium és adattárak</h1><p>Közlések, személyek, művek, intézmények és események kereshetők. A tételek mellett a forrás és az ellenőrzés állása is látható.</p></div>
   <details class="dataset-menu" open><summary id="dataset-menu-label">Adattárak</summary><nav class="tabs" aria-label="Adattárak" id="datasets"></nav></details>
   <section class="panel">
     <nav id="breadcrumbs" class="breadcrumbs" aria-label="Navigációs útvonal" hidden></nav>
@@ -16,20 +16,20 @@
     <div class="filters">
       <label><span id="search-label">Keresés</span> <input id="search" type="search" placeholder="Cím, név, év vagy azonosító"></label>
       <label id="journal-filter">Folyóirat <select id="journal"><option value="">Mindegyik</option></select></label>
-      <label id="status-filter">Adatállapot <select id="status"><option value="">Mindegyik</option></select></label>
+      <label id="status-filter">Az ellenőrzés állapota <select id="status"><option value="">Mindegyik</option></select></label>
       <label id="role-filter" hidden>Kapcsolat a közléssel <select id="connection"><option value="">Mindegyik</option></select></label>
       <label id="sort-filter" hidden>Rendezés <select id="sort"></select></label>
-      <label>Oldalméret <select id="page-size"><option>25</option><option>50</option><option>100</option></select></label>
+      <label>Találat oldalanként <select id="page-size"><option>25</option><option>50</option><option>100</option></select></label>
     </div>
     <details id="advanced" hidden>
       <summary>Részletes keresés</summary>
       <div class="filters">
         <label>Cím <input id="field-title" type="search"></label>
-        <label>Közlői kredit <input id="field-credit" type="search"></label>
-        <label>Lapszámjelzés <input id="field-issue" type="search"></label>
+        <label>A közlésben feltüntetett név <input id="field-credit" type="search"></label>
+        <label>Lapszám <input id="field-issue" type="search"></label>
         <label>Első közlési év <input id="year-from" type="number" min="1" max="9999"></label>
         <label>Utolsó közlési év <input id="year-to" type="number" min="1" max="9999"></label>
-        <label>Rekordazonosító <input id="field-id" type="search"></label>
+        <label>A közlés azonosítója <input id="field-id" type="search"></label>
       </div>
     </details>
     <div class="filter-summary">
@@ -39,8 +39,8 @@
     <p class="meta" id="issue-scope" hidden></p>
     <aside id="featured" class="featured" aria-label="Kiemelt tétel" hidden></aside>
     <div id="records"></div>
-    <div id="pagination" class="pagination"><button id="prev" type="button">Előző</button><span id="page-number" class="meta"></span><button id="next" type="button">Következő</button><label>Oldal <input id="page-jump" type="number" min="1" inputmode="numeric"></label><button id="page-go" type="button">Ugrás</button></div>
+    <div id="pagination" class="pagination"><button id="prev" type="button">Előző</button><span id="page-number" class="meta"></span><button id="next" type="button">Következő</button><label>Oldalszám <input id="page-jump" type="number" min="1" inputmode="numeric"></label><button id="page-go" type="button">Ugrás</button></div>
   </section>
 </section><noscript>Az adattár böngészéséhez JavaScript szükséges.</noscript></main>
-<footer class="shell footer meta"><span>Helyrajz · Adatok a magyar művészeti nyilvánosság történetéhez</span><a href="modszer.html#releases" data-release></a></footer>
+<footer class="shell footer meta"><span>kőjárat – adatok | nyilvánosság | művészet | történet</span><a href="modszer.html#releases" data-release></a></footer>
 </body></html>

@@ -1,0 +1,6 @@
+﻿Időszak,Első év,Utolsó év,Cím a nevezőben,Arcanum-érintett cím,Címérintettség aránya,ADT-évhatáros címév,Alternatív hivatkozással rendelkező ADT-címév,Feltártsági arány,Alternatív hivatkozásra nyitott ADT-címév,Feltárt alternatív lapszámkulcs,Egyeztetetlen alternatív fájlcél,Kizárólagossági tartomány alsó értéke (cím),Kizárólagossági tartomány felső értéke (cím),Kizárólagossági tartomány alsó értéke (címév),Kizárólagossági tartomány felső értéke (címév),Kizárólagos lapszámok aránya,Kizárólagos oldalak aránya,Kizárólagos releváns közlések aránya
+1897–1944 kontroll,1897,1944,9,8,0.8888888888888888,154,96,0.6233766233766234,58,1050,44,0,8,0,154,,,
+1945–1989,1945,1989,31,29,0.9354838709677419,668,93,0.13922155688622753,575,532,322,0,29,0,668,,,
+1990–2026,1990,2026,48,36,0.75,927,305,0.3290183387270766,622,2694,370,0,36,0,927,,,
+1945–2026,1945,2026,53,40,0.7547169811320755,1595,398,0.2495297805642633,1197,3226,692,0,40,0,1595,,,
+Teljes leltár,1897,2026,57,44,0.7719298245614035,1749,494,0.28244711263579186,1255,4276,736,0,44,0,1749,,,

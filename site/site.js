@@ -10,6 +10,9 @@
   };
   const link = (label, url) => Object.assign(el("a", label), {href: url});
   const journal = new Map(data.titles.map(row => [row.id, row.title]));
+  const representedTitles = new Set(data.documents.map(row => row.journal));
+  const statusText = value => value === "Validált" ? "Forrással ellenőrzött" : value;
+  const roleText = value => value === "Közlői kredit" ? "A közlésben feltüntetett név" : value;
   const doc = new Map(data.documents.map(row => [row.id, row]));
   const fmt = new Intl.NumberFormat("hu-HU");
   const count = n => fmt.format(n);
@@ -51,10 +54,10 @@
   const tiles = by("live-stats");
   if (tiles) {
     for (const [label, value, query] of [
-      ["Periodikum a címleltárban", data.titles.length, {nezet:"periodikum"}],
-      ["Leltársor forráshivatkozással", data.issues.length, {nezet:"lapszam"}],
-      ["Közléssel képviselt lapszám", data.quality.represented, {nezet:"lapszam",van:"1"}],
-      ["Bibliográfiai tétel", data.documents.length, {nezet:"kozles",lista:"1"}]
+      ["periodikumot vettünk számba.", data.titles.length, {nezet:"periodikum"}],
+      ["periodikumból rögzítettünk közléseket.", representedTitles.size, {nezet:"periodikum",van:"1"}],
+      ["lapszámból rögzítettünk legalább egy közlést.", data.quality.represented, {nezet:"lapszam",van:"1"}],
+      ["bibliográfiai tételt tartalmaz az adattár.", data.documents.length, {nezet:"kozles",lista:"1"}]
     ]) {
       const row = el("div");
       const item = link("", "adattar.html" + queryURL(query));
@@ -76,9 +79,11 @@
       const page = el("article", undefined, "prose");
       page.id = entry.id;
       page.hidden = true;
-      page.append(el("span",entry.kind,"label"), el("h2",entry.title), time.cloneNode(true),
-        el("p", "A forrás jegyzékéből " + count(entry.count) + " közlést rögzítettünk. "
-          + count(entry.uncertain) + " tételnél jelzett a feldolgozás ellenőrzendő mezőt."));
+      page.append(el("h2",entry.title), time.cloneNode(true));
+      const unit = /(?:\. szám|lapszám)$/iu.test(entry.title) ? "A lapszámból " : "A forrás alapján ";
+      if (entry.count > 0) page.append(el("p", unit + count(entry.count) + " közlést rögzítettünk."));
+      if (entry.uncertain > 0) page.append(el("p", count(entry.uncertain) + " tételnél további ellenőrzés szükséges."));
+      if (!entry.count && !entry.uncertain) page.append(el("p","A feldolgozás nem adott új bibliográfiai tételt."));
       sourceLinks(page, [entry.url]);
       by("journal-reader").append(page);
     }
@@ -122,7 +127,7 @@
     stats("results-stats", [
       ["Bibliográfiai tétel", count(data.documents.length)],
       ["Forrásolt kapcsolati állítás, ellenőrzésre vár", count(data.relations.length)],
-      ["Digitális hozzáférési rekord hivatkozással", count(data.access.length)]
+      ["Digitális lelőhely hivatkozással", count(data.access.length)]
     ]);
     const sources = new Map();
     for (const row of data.access) for (const url of row.urls) {
@@ -136,20 +141,20 @@
   if (by("method-view")) {
     by("method-view").hidden = false;
     stats("quality", [
-      ...["Előzetes","Ellenőrzésre vár","Validált"].map(status => [status + " közlések", count(data.quality.statuses[status] || 0)]),
+      ...["Előzetes","Ellenőrzésre vár","Validált"].map(status => [statusText(status) + " közlések", count(data.quality.statuses[status] || 0)]),
       ["Kapcsolati állítás, ellenőrzésre vár", count(data.relations.length)],
-      ["Leltársor rögzített közléssel", count(data.quality.represented)]
+      ["Lapszám rögzített közléssel", count(data.quality.represented)]
     ]);
     const excluded = data.quality.excluded.access || 0;
     if (excluded) by("quality").after(el("p", count(excluded)
-      + " hozzáférési tételhez nincs közzétehető forráslink az aktuális kiadásban.", "meta"));
+      + " hozzáférési tételhez nincs nyilvánosan megadható forráshivatkozás ebben a kiadásban.", "meta"));
     for (const row of data.tasks) {
       by("tasks").append(record(link(row.title, row.url), row.status, row.description));
     }
     if (!data.tasks.length) by("tasks").append(el("p","Ebben a kiadásban nincs közreadható nyitott feladat."));
     for (const row of releases) {
       by("releases").append(record(link(row.version, "data/" + row.version + ".json"),
-        date(row.date) + (row.version === data.version ? " · aktuális" : ""), count(row.count) + " közlés · szűrt JSON-adatkiadás"));
+        date(row.date) + (row.version === data.version ? " · aktuális" : ""), count(row.count) + " közlés · letölthető adatkiadás (JSON)"));
     }
   }
 
@@ -159,17 +164,19 @@
   const creditRows = data.credits.map(row => ({...row, id:row.label}));
   const entities = kind => data.entities.filter(row => row.kind === kind);
   const views = {
-    kozles:["Közlések", "Keresés a forráshoz kötött bibliográfiai rekordokban.", data.documents, true],
+    kozles:["Közlések", "A bibliográfiai tételek cím, név, év és egyéb adatok alapján kereshetők.", data.documents, true],
     periodikum:["Periodikumok", "Címleltár és digitális lelőhelyek. A hozzáférés tételenként eltérhet.", data.titles, false],
-    lapszam:["Lapszámleltár", "Forrásolt lapszámjelöltek és egyéb leltárjelzések. A tételszám az aktuális repertóriumot mutatja.", data.issues, true],
-    nevek:["Közlői névjegyek", "A bibliográfiai kreditek névalakjai és a hozzájuk tartozó közlések.", creditRows, false],
-    szemely:["Személyek és recepció", "A közlésekben megnevezett személyekhez forrásolt állítások kapcsolódnak. A találatok átfedhetik a közlői névjegyeket.", entities("személy"), false],
-    intezmeny:["Intézmények", "Forrásokban azonosított intézményjelöltek és a hozzájuk kapcsolt közlések.", entities("intézmény"), false],
+    lapszam:["Lapszámleltár", "Lapszámok és egyéb lelőhelyi adatok. A közlésszám azt mutatja, mennyit rögzítettünk az adott számból.", data.issues, true],
+    nevek:["Közlői névmutató", "A forrásban feltüntetett nevek és a hozzájuk tartozó közlések.", creditRows, false],
+    szemely:["Személyek és a róluk szóló közlések", "Itt követhetők a közlésekben megnevezett személyek, szerepeik és a róluk megjelent írások. Egyes nevek a közlői névmutatóban is szerepelnek.", entities("személy"), false],
+    intezmeny:["Intézmények", "A forrásokban szereplő intézmények és kapcsolódó közléseik.", entities("intézmény"), false],
     esemeny:["Események", "Kiállításokra és más történeti eseményekre mutató, forráshoz kötött adatok.", entities("kiállítás"), false],
-    kapcsolat:["Kapcsolati állítások", "Az olvasatok a forráshely és a bizonytalansági státusz együttese alapján mérlegelhetők.", data.relations, false]
+    mu:["Műalkotások","Azonosított műhivatkozások, megvalósulások és a művekről szóló közlések.", [], false],
+    kapcsolat:["Kapcsolatok és forrásaik", "A kapcsolat mellett látható, melyik forrás támasztja alá, és hol tart az ellenőrzése.", data.relations, false]
   };
   const active = Object.hasOwn(views, params.get("nezet")) ? params.get("nezet") : "kozles";
   const [title, description, baseRows, journalFilter] = views[active];
+  if (active === "periodikum") document.getElementById("chronology-entry").hidden = false;
   const indexView = ["nevek","szemely","intezmeny"].includes(active);
   const profileKey = indexView ? params.get("adatlap") : null;
   const profile = profileKey == null ? null : baseRows.find(row => row.id === profileKey);
@@ -209,8 +216,8 @@
   }
   by("dataset-menu-label").textContent = "Adattárak · " + title;
   by("dataset-title").textContent = profile?.label || (profileKey != null ? "Az adatlap nem található" : title);
-  by("dataset-description").textContent = profile ? "A repertóriumban képviselt közlési évek és forrásolt kapcsolatok." :
-    description + (indexView ? " Az évkör az itt rögzített közlésekre vonatkozik." : "");
+  by("dataset-description").textContent = profile ? "Az itt rögzített közlések és kapcsolataik." :
+    description + (indexView ? " Az évek az itt rögzített közlések időszakát jelölik." : "");
   by("journal-filter").hidden = !journalEnabled;
   by("search-label").textContent = indexView && !profile ? "Név keresése" : "Keresés";
   if (indexView && !profile) by("search").placeholder = "Név vagy névalak";
@@ -220,7 +227,7 @@
     detail.append(el("p", {személy:"Személyjelölt",intézmény:"Intézményjelölt"}[profile.kind] || "Közlői névalak"), el("p", profile.status, "meta"),
       el("p", count(summary.get(profile.id).count) + " különböző közlés · " + span(summary.get(profile.id))));
     if (profile.url) sourceLinks(detail, [profile.url]);
-    if (active === "nevek") detail.append(el("p", "A közlői kredit szerepe csak akkor pontosítható, ha a nyilvános forrás megnevezi.", "meta"));
+    if (active === "nevek") detail.append(el("p", "A név mellett akkor jelezzük a közreműködés módját, ha megállapítható a forrásból.", "meta"));
   }
   const journalSelect = by("journal");
   const statusSelect = by("status");
@@ -232,7 +239,7 @@
   const issueURL = row => "?" + new URLSearchParams({
     nezet: "kozles", folyoirat: row.journal, ev: row.year, lapszam: row.issue
   });
-  const statusOf = row => [row.status, row.kind].filter(Boolean).join(" · ");
+  const statusOf = row => [statusText(row.status), row.kind].filter(Boolean).join(" · ");
   function citations(node, ids) {
     for (const id of ids) {
       const citation = el("p", undefined, "meta");
@@ -252,11 +259,11 @@
       if (row.credit) node.prepend(el("p", row.credit, "citation-credit"));
       const venue = el("p", undefined, "citation-venue");
       venue.append(el("cite", journal.get(row.journal)), ...[row.year,row.issue].filter(Boolean).map(part => " · " + part));
-      node.append(venue, el("p", [row.status,row.id,row.locator,row.note].filter(Boolean).join(" · "), "meta"));
-      if (profile) node.append(el("p", [...profileRoles.get(row.id)].join(" · "), "meta citation-roles"));
+      node.append(venue, el("p", [statusText(row.status),row.id,row.locator,row.note].filter(Boolean).join(" · "), "meta"));
+      if (profile) node.append(el("p", [...profileRoles.get(row.id)].map(roleText).join(" · "), "meta citation-roles"));
       node.id = row.id;
     } else if (active === "periodikum") {
-      const label = link(row.title, "?nezet=lapszam&folyoirat=" + encodeURIComponent(row.id));
+      const label = link(row.title, "periodikumok.html?folyoirat=" + encodeURIComponent(row.id));
       node = record(label, [row.start,row.end,row.status].filter(Boolean).join(" · "),row.digital);
     } else if (active === "lapszam") {
       const label = [journal.get(row.journal),row.year,row.issue].filter(Boolean).join(" · ");
@@ -290,7 +297,7 @@
     const heading = el("h3");
     heading.append(docLink(row.id));
     featured.append(el("p", historical ? "Ezen a napon" : "Egy tétel a repertóriumból", "meta"), heading,
-      el("p", [journal.get(row.journal), row.year, row.issue, row.status].filter(Boolean).join(" · "), "meta"));
+      el("p", [journal.get(row.journal), row.year, row.issue, statusText(row.status)].filter(Boolean).join(" · "), "meta"));
     if (historical) {
       featured.append(el("p", date(historical.date) + " · " +
         [historical.subject, historical.relation, historical.object, historical.status].join(" · "), "meta"));
@@ -307,8 +314,8 @@
   const compare = (a,b) => collator.compare(a || "", b || "");
   const fieldInputs = {cim:"field-title", kozlo:"field-credit", szam:"field-issue",
     ev_tol:"year-from", ev_ig:"year-to", azonosito:"field-id"};
-  const sortOptions = bibliography ? [["ev","Kronologikus"],["ev-le","Fordított kronologikus"],
-    ["cim","Cím"],["kozlo","Közlő"]] : indexView ? [["nev","Alfabetikus"],["kozlesszam","Közlésszám"]] : [];
+  const sortOptions = bibliography ? [["ev","Legrégebbi elöl"],["ev-le","Legújabb elöl"],
+    ["cim","Cím"],["kozlo","Közlő"]] : indexView ? [["nev","Név szerint"],["kozlesszam","Közlések száma szerint"]] : [];
   const defaultSort = bibliography && !profile ? "" : sortOptions[0]?.[0] || "";
   const sort = by("sort");
   if (sortOptions.length) {
@@ -318,11 +325,11 @@
   by("sort-filter").hidden = !sortOptions.length;
   by("advanced").hidden = !bibliography;
   const statuses = [...new Set(rows.map(row => row.status).filter(Boolean))].sort(compare);
-  for (const value of statuses) statusSelect.add(new Option(value,value));
+  for (const value of statuses) statusSelect.add(new Option(statusText(value),value));
   by("status-filter").hidden = statuses.length < 2;
   const connection = by("connection");
   const connectionOptions = [...new Set([...profileRoles.values()].flatMap(values => [...values]))].sort(compare);
-  for (const label of connectionOptions) connection.add(new Option(label,label));
+  for (const label of connectionOptions) connection.add(new Option(roleText(label),label));
   by("role-filter").hidden = connectionOptions.length < 2;
   const indexKeys = ["q","allapot","rendezes","meret","oldal"];
   function listURL() {
@@ -334,7 +341,7 @@
   function drawIndex(list) {
     const table = el("table", undefined, "name-index");
     const header = table.createTHead().insertRow();
-    [active === "intezmeny" ? "Intézmény" : "Név", "Közlés", "Évkör"].forEach((value,i) => {
+    [active === "intezmeny" ? "Intézmény" : "Név", "Közlés", "Rögzített közlési évek"].forEach((value,i) => {
       const cell = el("th",value,i ? "numeric" : "");
       cell.scope = "col";
       header.append(cell);
@@ -399,7 +406,7 @@
     return {text:query.get("q") || "", record:query.get("rekord") || "", journal:journalId,
       status:statuses.includes(query.get("allapot")) ? query.get("allapot") : "", issue,
       listing: active === "kozles" && query.get("lista") === "1",
-      represented: active === "lapszam" && query.get("van") === "1",
+      represented: ["lapszam","periodikum"].includes(active) && query.get("van") === "1",
       order:sortOptions.some(([key]) => key === requestedSort) ? requestedSort : defaultSort,
       size:[25,50,100].includes(Number(query.get("meret"))) ? Number(query.get("meret")) : 25,
       connection:connectionOptions.includes(query.get("kapcsolat")) ? query.get("kapcsolat") : "",
@@ -421,8 +428,8 @@
     for (const [key,id] of Object.entries(fieldInputs)) by(id).value = state.fields[key];
     if (Object.values(state.fields).some(Boolean)) by("advanced").open = true;
     scope.hidden = !state.issue && !state.represented;
-    scope.textContent = state.issue ? ["Lapszámszűrés", journal.get(state.journal) || state.journal,
-      state.issue.year, state.issue.label].filter(Boolean).join(" · ") : state.represented ? "Közléssel képviselt lapszámok" : "";
+    scope.textContent = state.issue ? ["Kiválasztott lapszám", journal.get(state.journal) || state.journal,
+      state.issue.year, state.issue.label].filter(Boolean).join(" · ") : state.represented ? (active === "periodikum" ? "Periodikumok a bibliográfiában" : "Lapszámok, amelyekből már rögzítettünk közlést") : "";
   }
   function searchable(row) {
     if (!searchIndex.has(row)) {
@@ -457,7 +464,7 @@
       && (!state.journal || row.journal === state.journal)
       && (!state.status || row.status === state.status)
       && (!state.issue || row.issue === state.issue.label && (!state.issue.year || row.year === state.issue.year))
-      && (!state.represented || row.count > 0)
+      && (!state.represented || (active === "periodikum" ? representedTitles.has(row.id) : row.count > 0))
       && (!state.connection || profileRoles.get(row.id)?.has(state.connection))
       && inYears(row) && textFields.every(([key,term]) => normalize(row[key] || "").includes(term))
       && (!terms.length || terms.every(term => searchable(row).includes(term))));
@@ -480,7 +487,7 @@
     by("total").textContent = count(list.length) + " találat";
     const visible = list.slice(page * state.size, (page + 1) * state.size);
     records.replaceChildren(...(indexView && !profile && visible.length ? [drawIndex(visible)] : visible.map(draw)));
-    if (!list.length) records.append(el("p", "A szűréshez nincs találat."));
+    if (!list.length) records.append(el("p", "Nincs a keresésnek megfelelő találat."));
     by("pagination").hidden = pages <= 1;
     by("page-number").textContent = (page + 1) + " / " + pages;
     by("page-jump").max = pages;

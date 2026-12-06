@@ -1,0 +1,69 @@
+.theme { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; padding: 6px; }
+.theme svg { width: 21px; height: 21px; }
+.research-intro { max-width: 83ch; margin-block: 0 16px; }
+.research-intro p { margin: 0 0 .65em; }
+.research-intro summary { cursor: pointer; color: var(--link, var(--ink)); min-height: 32px; width: fit-content; }
+.research-intro details[open] p { margin-top: .55em; }
+.use-intro { max-width: 83ch; margin-bottom: 10px; }
+.use-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 1fr; gap: 7px; max-width: 70rem; }
+.use-card { position: relative; min-width: 0; height: 156px; display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); background: #f0f0ee; }
+html[data-theme="dark"] .use-card { background: #252525; }
+.use-turn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: transparent; color: inherit; border: 0; border-radius: 0; text-align: left; }
+.use-turn svg { width: 21px; height: 21px; flex: none; }
+.use-face { min-width: 0; min-height: 0; overflow-y: auto; padding: 0 10px 9px; overflow-wrap: anywhere; }
+.use-face p { margin: 0 0 .35em; }
+.use-face[hidden] { display: none; }
+.use-back:not([hidden]) { animation: reveal-use 120ms ease-out; }
+@keyframes reveal-use { from { opacity: .6; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .use-back:not([hidden]) { animation: none; } }
+.use-matrix-link { margin-top: 11px; }
+.matrix-operation { margin-bottom: 8px; }
+.matrix-operation > summary { padding-block: 7px; cursor: pointer; }
+.matrix-operation li { margin-bottom: 8px; overflow-wrap: anywhere; }
+@media(max-width:760px) { .use-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .use-card { height: 190px; } }
+@media(max-width:420px) { .use-grid { grid-template-columns: minmax(0,1fr); } .use-card { height: 152px; } }
+.chronology-links,.chronology-legend,.chronology-filters { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-block: 0 12px; }
+.chronology-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chronology-legend i { width: 15px; height: 9px; display: inline-block; }
+.chronology-filters label { flex: 0 1 270px; }
+.chronology-filters input,.chronology-filters select { display: block; margin-top: 3px; }
+.chronology-scroll { overflow: auto; max-width: 100%; max-height: 65vh; border: 1px solid var(--line); }
+.chronology-table { --year: 6px; --title-width: 200px; min-width: calc(var(--title-width) + var(--year-count) * var(--year) + 10px); }
+.chronology-line { display: grid; grid-template-columns: var(--title-width) minmax(0,1fr); min-height: 43px; border-bottom: 1px solid var(--line); }
+.chronology-axis { position: sticky; top: 0; z-index: 3; min-height: 28px; background: var(--surface); }
+.chronology-title { position: sticky; left: 0; z-index: 2; background: var(--surface); padding: 5px 7px; border-right: 1px solid var(--line); overflow-wrap: anywhere; }
+.chronology-tracks { display: grid; grid-template-rows: repeat(3,minmax(12px,1fr)); padding: 2px 0; }
+.chronology-track { position: relative; min-height: 11px; background-image: linear-gradient(to right,var(--line) 1px,transparent 1px); background-size: calc(100% * 10 / var(--year-count)) 100%; }
+.chronology-tick { position: absolute; top: 4px; padding-left: 2px; font-size: .79rem; }
+.chronology-mark { position: absolute; top: 2px; min-width: 2px; height: calc(100% - 4px); }
+.chronology-mark:focus-visible { z-index: 1; outline: 2px solid var(--ink); }
+.period { background: #627568; }
+.boundary { background: #687869; border: 1px dashed var(--surface); }
+.occurrence { background: #627568; outline: 1px solid var(--surface); outline-offset: -2px; }
+.gap { border: 1px dashed var(--muted); }
+.uncertain { background: repeating-linear-gradient(45deg,transparent 0 3px,#78897d 3px 5px); }
+.digital { background: #517a96; }
+.partial { background: #a17141; }
+.toc { background: #825983; }
+.full { background: #412751; }
+.chronology-mark.partial { height: calc(50% - 1px); }
+.chronology-mark.toc { top: 50%; height: calc(50% - 2px); }
+.chronology-issue { border-top: 1px solid var(--line); padding-block: 10px; }
+.chronology-issue p,.chronology-sources { margin-block: 4px; }
+.chronology-issue small,.chronology-sources small { display: block; color: var(--muted); }
+.chronology-sources li { margin-bottom: 6px; overflow-wrap: anywhere; }
+#periodical-chronology > label { display: block; max-width: 220px; margin-block: 12px; }
+.edition-banner { margin-block: 6px; font-size: .85rem; color: var(--muted); }
+@media(max-width:620px) { .chronology-table { --title-width: 132px; --year: 6px; } }
+.chronology-jumps { display: none; }
+@media(max-width:1050px) {
+  .chronology-jumps { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .chronology-jumps button { min-height: 36px; }
+}
+
+.research-timeline .chronology-tracks { grid-template-rows: repeat(4,minmax(12px,1fr)); }
+.adt { background: #815678; }
+.adt-disputed { border: 1px dashed #9f647f; }
+.index-evidence { border-bottom: 2px dotted #668da6; }
+.chronology-access { margin-block: 12px; }
+.chronology-access h2,.chronology-access p { margin-block: 5px; }

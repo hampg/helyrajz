@@ -1,4 +1,4 @@
-name: Helyrajz · Pages
+name: Kőjárat · Pages
 on:
   workflow_dispatch:
     inputs:
@@ -37,6 +37,8 @@ jobs:
           paths |= {f"site/data/{version}.json" for version in versions}
           paths.update(['site/data/hap-l2l3-v0.1.json', 'site/l2l3-data.js', 'site/l2l3.js'])
           paths.update(['site/data/hap-l2l3-v0.2.json', 'site/l2l3-data-v02.js', 'site/l2l3-v02.js'])
+          paths.update(['site/cards-ux004.js', 'site/forrasfeltetelek.html', 'site/l2l3-public-copy.js', 'site/periodicals-data.js', 'site/periodicals.js', 'site/periodikumok.html', 'site/theme-ux004.js', 'site/ux004.css'])
+          paths.update(['site/kutatasi-eredmenyek/KOJARAT_ARCANUM_OSSZESITES.xlsx', 'site/kutatasi-eredmenyek/arcanum-alternativ-lelohelyek.png', 'site/kutatasi-eredmenyek/arcanum-alternativ-lelohelyek.svg', 'site/kutatasi-eredmenyek/arcanum-cimerintettseg.png', 'site/kutatasi-eredmenyek/arcanum-cimerintettseg.svg', 'site/kutatasi-eredmenyek/arcanum-diagramadatok.csv', 'site/kutatasi-eredmenyek/arcanum-korszak-es-laptipus.csv', 'site/kutatasi-eredmenyek/arcanum-osszesites.csv', 'site/ux005-common.js', 'site/ux005.css'])
           lines = pathlib.Path("SHA256SUMS").read_text().splitlines()
           assert len(lines) == len(paths) and all(re.fullmatch(r"[a-f0-9]{64}  .+", line) for line in lines)
           assert [line[66:] for line in lines] == sorted(paths)

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" data-edition="public">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self'; object-src 'none'">
-<title>Helyrajz · Kutatási program</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script><script defer src="preview.js"></script><meta name="description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><link rel="canonical" href="https://hampg.github.io/helyrajz/kutatasi-program.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Helyrajz"><meta property="og:title" content="Helyrajz · Kutatási program"><meta property="og:description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><meta property="og:url" content="https://hampg.github.io/helyrajz/kutatasi-program.html"><link rel="stylesheet" href="program-view.css"><script defer src="program-data.js"></script><script defer src="program.js"></script></head>
+<title>Kőjárat · Kutatási program · nyilvános felület</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script><script defer src="preview.js"></script><meta name="description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><link rel="canonical" href="https://hampg.github.io/helyrajz/kutatasi-program.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Kőjárat"><meta property="og:title" content="Kőjárat · Kutatási program"><meta property="og:description" content="Adatok a magyar művészeti nyilvánosság történetéhez. Előzetes, folyamatos ellenőrzés alatt álló tudományos adattár."><meta property="og:url" content="https://hampg.github.io/helyrajz/kutatasi-program.html"><link rel="stylesheet" href="program-view.css"><script defer src="program-data.js"></script><script defer src="program.js"></script><link rel="stylesheet" href="ux004.css"><script defer src="theme-ux004.js"></script><link rel="stylesheet" href="ux005.css"><script defer src="ux005-common.js"></script></head>
 <body data-page="kutatasi-program">
 <a class="skip" href="#content">Ugrás a tartalomra</a>
-<header class="mast"><div class="shell masthead"><a class="brand" href="index.html"><strong>helyrajz</strong><span>Adatok a magyar művészeti nyilvánosság történetéhez</span></a><button type="button" class="theme" id="theme">Megjelenés</button></div>
-<details class="shell compact-menu" open><summary>Menü · Kutatási program</summary><nav aria-label="Fő navigáció"><a href="index.html">Áttekintés</a><a href="naplo.html">Kutatási napló</a><a href="eredmeny.html">Eredmények és források</a><a href="adattar.html">Repertórium és adattárak</a><a href="modszer.html">Módszertan és kiadások</a><a href="kutatasi-program.html" aria-current="page">Kutatási program</a></nav></details></header>
+<header class="mast"><div class="shell masthead"><a class="brand" href="index.html"><strong>kőjárat</strong><span class="brand-tagline">– adatok | nyilvánosság | művészet | történet</span></a><button type="button" class="theme" id="theme">Megjelenés</button></div>
+<details class="shell compact-menu" open><summary>Menü · Kutatási program</summary><nav aria-label="Fő navigáció"><a href="index.html">Áttekintés</a><a href="naplo.html">Kutatási napló</a><a href="eredmeny.html">Eredmények és források</a><a href="adattar.html">Repertórium és adattárak</a><a href="modszer.html">Módszertan és kiadások</a><a href="kutatasi-program.html" aria-current="page">Kutatási program</a></nav></details><nav class="shell edition-links" aria-label="Felületek"><a data-edition-target="research" hidden>helyi kutatói felület</a><a data-local-current href="index.html" aria-current="page">nyilvános oldal előnézete</a><a data-live href="https://hampg.github.io/helyrajz/">nyilvános oldal</a></nav></header>
 <main class="shell" id="content"><div class="heading">
   <span class="label">Előzetes kutatási adattár</span>
   <h1>Kutatási program</h1>
@@ -13,16 +13,16 @@
   <p class="meta">Becslések és mérföldkövek felülvizsgálata <time id="census-date"></time> · <span data-release></span></p>
 </div>
 <section class="panel">
-  <h2>Korpusz és lefedettség</h2>
+  <h2>A feltárt források és a feldolgozás állása</h2>
   <dl class="stats" id="program-stats"></dl>
   <p id="program-estimate"></p>
-  <p class="meta">Egy lapszám akkor képviselt, ha legalább egy közlés kapcsolódik hozzá. Az igazolt nyomtatott teljesség külön mutató. A becslési sávok a számszerűsíthető állományt fedik. A „—” jelenti, hogy az adott nevező ismeretlen vagy a webarchívumnál nem alkalmazható.</p>
+  <p class="meta">Lapszámhoz akkor kerül közlésszám, ha már rögzítettünk belőle közlést. A nyomtatott lapszám teljes feldolgozását külön jelöljük. A becslések a számszerűsíthető forrásokra vonatkoznak. A „—” azt jelzi, hogy még nincs adat, vagy az adott forrásnál ez a szám nem értelmezhető.</p>
   <details>
     <summary>Feldolgozottság periodikumonként</summary>
     <p class="meta">Keskeny képernyőn a táblázat vízszintesen görgethető.</p>
     <div class="program-scroll" tabindex="0" role="region" aria-label="Periodikumonkénti feldolgozottság">
       <table class="program-table">
-        <thead><tr><th scope="col">Periodikum</th><th scope="col">Digitális lapszámhivatkozás</th><th scope="col">Képviselt kulcs</th><th scope="col">Igazolt teljes nyomtatott lapszám</th><th scope="col">Közlés</th><th scope="col">Becsült közlés a feltárt metszeten</th></tr></thead>
+        <thead><tr><th scope="col">Periodikum</th><th scope="col">Digitális lapszámhivatkozás</th><th scope="col">Lapszám közléssel</th><th scope="col">Igazolt teljes nyomtatott lapszám</th><th scope="col">Közlés</th><th scope="col">Becsült közlésszám a feltárt forrásokban</th></tr></thead>
         <tbody id="program-titles"></tbody>
       </table>
     </div>
@@ -31,7 +31,7 @@
 <div class="work">
   <div>
     <section class="panel">
-      <h2>Tudományos munkaszálak</h2>
+      <h2>A kutatás területei</h2>
       <div id="program-streams"></div>
     </section>
   </div>
@@ -40,7 +40,7 @@
       <h2>A következő nyolc hét</h2>
       <p class="meta">A hetek a kapacitás és a kiadási kör kijelölésétől számítanak.</p>
       <ol>
-        <li><strong>1–2. hét.</strong> Lapszámkontroll, vak annotáció és előzetes bibliográfiai feldolgozás.</li>
+        <li><strong>1–2. hét.</strong> Lapszámok összevetése, egymástól független ellenőrzés és bibliográfiai adatgyűjtés.</li>
         <li><strong>3–4. hét.</strong> Első átnézett személyi és szerepadatok, bibliográfiai minőségmérés.</li>
         <li><strong>5–6. hét.</strong> Forrásolt intézményi, recepciós és eseményadatok.</li>
         <li><strong>7–8. hét.</strong> A kapcsolatok és állítások keresztellenőrzése, szűrt részkiadás a közzétételi döntést követően.</li>
@@ -49,7 +49,7 @@
     <section class="panel">
       <h2>Emberi közreműködés</h2>
       <ul>
-        <li>Független bibliográfiai és lapszámszintű annotáció.</li>
+        <li>Bibliográfiai tételek és teljes lapszámok független ellenőrzése.</li>
         <li>Könyvtári és gyűjteményi példányok összevetése.</li>
         <li>Művészettörténeti személy-, intézmény- és szerepazonosítás.</li>
         <li>A forráshozzáférés és a közölhetőség feltételeinek tisztázása.</li>
@@ -58,5 +58,5 @@
   </aside>
 </div>
 </main>
-<footer class="shell footer meta"><span>Helyrajz · Adatok a magyar művészeti nyilvánosság történetéhez</span><a href="modszer.html#releases" data-release></a></footer>
+<footer class="shell footer meta"><span>kőjárat – adatok | nyilvánosság | művészet | történet</span><a href="modszer.html#releases" data-release></a></footer>
 </body></html>

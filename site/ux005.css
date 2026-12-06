@@ -1,0 +1,37 @@
+:root[data-edition="research"] { --paper: #f8eeee; --surface: #fff7f6; }
+:root[data-edition="research"][data-theme="dark"] { --paper: #29282b; --surface: #333135; }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.brand strong,.project-word { background: var(--ink); color: var(--surface); padding: 1px 5px 2px; }
+:root[data-theme="dark"] .project-word { background: var(--accent); color: var(--paper); }
+.edition-links { display: flex; flex-wrap: wrap; gap: 3px 15px; padding-block: 4px; }
+.edition-links a { min-height: 28px; display: inline-flex; align-items: center; }
+.edition-links [hidden], [hidden] { display: none !important; }
+body[data-page="index"] :is(.heading,.research-intro,.use-intro,.use-grid,.overview-stats,.overview-links,.name-note,.use-matrix-link) { max-width: 48rem; }
+body[data-page="index"] #live-stats { width: 100%; }
+.use-card { height: auto; min-height: 9.5rem; }
+.use-face { overflow: visible; }
+.name-note { margin-top: 16px; }
+.ux-tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-block: 10px 12px; }
+.ux-tabs a { display: inline-flex; min-height: 36px; align-items: center; }
+.ux-tabs [aria-current] { font-weight: 650; text-decoration-thickness: 2px; }
+.ux-summary { margin-block: 12px; }
+.ux-summary summary { cursor: pointer; min-height: 32px; }
+.ux-person-list { width: 100%; max-width: 52rem; border-collapse: collapse; }
+.ux-person-list td { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.ux-person-list td:last-child { white-space: normal; }
+.ux-person-list a { display: inline-flex; min-height: 35px; align-items: center; }
+.research-index input { max-width: 36rem; }
+.research-index .record { overflow-wrap: anywhere; }
+@media(max-width:500px) { .brand .brand-tagline { flex-basis: 100%; } .use-card { min-height: 8.5rem; } }
+:root[data-edition="research"] .mast { background: var(--paper); }
+
+.edition-links [aria-current="page"] {
+  background: var(--ink); color: var(--surface); padding-inline: 5px;
+}
+:root[data-theme="dark"] .edition-links [aria-current="page"] {
+  background: var(--accent); color: var(--paper);
+}
+.edition-links a[aria-current="page"] { border-color: transparent; }
+.theme { border: 0; box-shadow: none; background: transparent; }
+
+.result-figure { display: block; max-width: 100%; height: auto; }
